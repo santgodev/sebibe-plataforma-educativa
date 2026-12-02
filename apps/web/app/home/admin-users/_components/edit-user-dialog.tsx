@@ -138,6 +138,7 @@ export function EditUserDialog({ user, trigger }: EditUserDialogProps) {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="alumno">Alumno / Estudiante</SelectItem>
+                    <SelectItem value="joven">Joven (Curso externo)</SelectItem>
                     <SelectItem value="profesor">Profesor</SelectItem>
                     <SelectItem value="administrador">Administrador</SelectItem>
                   </SelectContent>
@@ -169,6 +170,8 @@ export function EditUserDialog({ user, trigger }: EditUserDialogProps) {
                     ? 'Ficha de Datos Personales (Profesor)'
                     : selectedRole === 'administrador'
                     ? 'Ficha de Datos Personales (Administrador)'
+                    : selectedRole === 'joven'
+                    ? 'Ficha de Datos Personales (Joven)'
                     : 'Ficha de Estudiante / Información Personal'}
                 </span>
               </div>

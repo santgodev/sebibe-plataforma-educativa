@@ -156,6 +156,7 @@ export function UsersTable({
             <SelectContent>
               <SelectItem value="all">Todos los roles</SelectItem>
               <SelectItem value="alumno">Alumno</SelectItem>
+              <SelectItem value="joven">Joven</SelectItem>
               <SelectItem value="profesor">Profesor</SelectItem>
               <SelectItem value="administrador">Administrador</SelectItem>
             </SelectContent>
@@ -280,13 +281,15 @@ export function UsersTable({
                       ? 'bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300'
                       : user.role === 'profesor'
                       ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/50 dark:text-blue-300'
+                      : user.role === 'joven'
+                      ? 'bg-purple-100 text-purple-800 dark:bg-purple-950/50 dark:text-purple-300'
                       : 'bg-green-100 text-green-800 dark:bg-green-950/50 dark:text-green-300'
                   }`}
                 >
                   {user.role || 'Sin rol'}
                 </span>
 
-                {user.role !== 'profesor' && user.role !== 'administrador' && (
+                {user.role !== 'profesor' && user.role !== 'administrador' && user.role !== 'joven' && (
                   <>
                     {user.semester && (
                       <Badge variant="outline" className="text-[10px] font-medium bg-background px-2 py-0.5">
@@ -375,6 +378,8 @@ export function UsersTable({
                           ? 'bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300'
                           : user.role === 'profesor'
                           ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/50 dark:text-blue-300'
+                          : user.role === 'joven'
+                          ? 'bg-purple-100 text-purple-800 dark:bg-purple-950/50 dark:text-purple-300'
                           : 'bg-green-100 text-green-800 dark:bg-green-950/50 dark:text-green-300'
                       }`}
                     >
@@ -382,10 +387,10 @@ export function UsersTable({
                     </span>
                   </TableCell>
                   <TableCell className="font-medium whitespace-nowrap">
-                    {user.role === 'profesor' || user.role === 'administrador' ? '-' : (user.semester || '-')}
+                    {user.role === 'profesor' || user.role === 'administrador' || user.role === 'joven' ? '-' : (user.semester || '-')}
                   </TableCell>
                   <TableCell className="capitalize">
-                    {user.role === 'profesor' || user.role === 'administrador' ? '-' : (user.modality || '-')}
+                    {user.role === 'profesor' || user.role === 'administrador' || user.role === 'joven' ? '-' : (user.modality || '-')}
                   </TableCell>
                   <TableCell>
                     {new Date(user.created_at).toLocaleDateString('es-ES', {

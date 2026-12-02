@@ -40,8 +40,26 @@
 ## Trello
 - Tablero: https://trello.com/b/22B8eA80/sebibe-desarrollo [VERIFICADO]
 - Listas: `Por hacer` → `En progreso` → `En revisión y pruebas` → `hecho` [VERIFICADO]
+- Selección: pedir nombre primero y listar tareas asignadas a esa persona; máximo 3 a la vez [ACORDADO]
 - Criterios de aprobación: PENDIENTE
 - Operación: ACORDADO — las personas crean y asignan; DEV FLOW consulta asignadas al usuario (máx. 3) y mueve `Por hacer → En progreso` al elegir tarea (1/4) y `En progreso → En revisión y pruebas` al pasar pruebas (3/4). Mover a `hecho` es exclusivo de personas.
+
+## Validaciones acordadas
+> Misma secuencia: consultar → ejecutar → comprobar → permitir o bloquear entrega.
+
+| Validación | Comando real | Directorio | Cuándo aplica | Obligatoria | Estado |
+|---|---|---|---|---|---|
+| Build | `pnpm --filter web build` *(en Windows dev usar `next dev`)* | `apps/web` | Cambios estructurales | PENDIENTE | VERIFICADO |
+| Lint / tipos | `pnpm --filter web typecheck` / `pnpm --filter web lint` *(rotos localmente por `minimatch`/`eslint-patch`)* | `apps/web` | En CI (`workflow.yml`) | PENDIENTE | VERIFICADO |
+| Tests existentes | `pnpm test:smoke` (`pnpm test:evaluation` / `pnpm test:load` si aplica) | Raíz (con `PLAYWRIGHT_SERVER_COMMAND="pnpm --filter web dev"`) | Antes de entregar cambios | ACORDADO | VERIFICADO |
+| Revisión visual/manual | Sin comando | `virtual.sebibe.org` o `localhost:3000` | Cambios UI | ACORDADO | VERIFICADO |
+
+- Fuente de scripts verificados: `package.json`, `apps/web/package.json`, `apps/e2e/package.json`, `.github/workflows/workflow.yml` [VERIFICADO]
+- Si cambia configuración de tests o scripts, volver a revisar esta tabla [ACORDADO]
+- Entrega bloqueada ante validación obligatoria fallida/no ejecutada, salvo excepción humana explícita [ACORDADO]
+
+## Reglas especiales del proyecto
+- Excepciones justificadas a DEV FLOW: ninguna registrada aún (en `main` se pide autorización explícita antes de `commit`/`push` porque despliega directo a producción) [ACORDADO]
 
 ## Reglas críticas
 - Restricciones / dependencias sensibles:

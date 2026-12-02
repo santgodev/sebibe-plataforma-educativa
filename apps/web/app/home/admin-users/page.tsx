@@ -1,10 +1,13 @@
 import { redirect } from 'next/navigation';
 import { PageBody, PageHeader } from '@kit/ui/page';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@kit/ui/tabs';
 import { requireUserInServerComponent } from '~/lib/server/require-user-in-server-component';
 import { getSupabaseServerClient } from '@kit/supabase/server-client';
 import { UsersTable } from './_components/users-table';
 import { CreateUserDialog } from './_components/create-user-dialog';
+import { YouthRegistrationsTable } from './_components/youth-registrations-table';
 import { calculateSemester } from './_lib/student-utils';
+import type { YouthRegistrationRecord } from '~/inscripcion-jovenes/_lib/youth-registration.actions';
 
 import { getSupabaseServerAdminClient } from '@kit/supabase/server-admin-client';
 
@@ -34,22 +37,44 @@ export default async function AdminUsersPage() {
   let roles: any[] = [];
   let courses: any[] = [];
   let students: any[] = [];
+  let youthRegistrations: YouthRegistrationRecord[] = [];
   let pageError: any = null;
 
   try {
-    const [accountsRes, rolesRes, coursesRes, studentsRes] = await Promise.all([
-      adminClient.from('accounts').select('id, name, email, created_at').order('created_at', { ascending: false }),
-      adminClient.from('user_roles').select('id, role'),
-      client.from('courses').select('id, title').eq('status', 'published'),
-      adminClient.from('students').select('*')
-    ]);
+    const [accountsRes, rolesRes, coursesRes, studentsRes, youthRes] =
+      await Promise.all([
+        adminClient
+          .from('accounts')
+          .select('id, name, email, created_at')
+          .order('created_at', { ascending: false }),
+        adminClient.from('user_roles').select('id, role'),
+        client.from('courses').select('id, title').eq('status', 'published'),
+        adminClient.from('students').select('*'),
+        (adminClient as any)
+          .from('youth_course_registrations')
+          .select('*')
+          .order('created_at', { ascending: false }),
+      ]);
 
     accounts = accountsRes.data || [];
     roles = rolesRes.data || [];
     courses = coursesRes.data || [];
     students = studentsRes.data || [];
 
-    pageError = accountsRes.error || rolesRes.error || coursesRes.error || studentsRes.error;
+    if (youthRes?.error) {
+      console.error(
+        'Fetch error for youth_course_registrations:',
+        youthRes.error,
+      );
+    } else {
+      youthRegistrations = youthRes?.data || [];
+    }
+
+    pageError =
+      accountsRes.error ||
+      rolesRes.error ||
+      coursesRes.error ||
+      studentsRes.error;
   } catch (err: any) {
     pageError = err;
     console.error('Fetch error in Admin Users:', err);
@@ -99,21 +124,48 @@ export default async function AdminUsersPage() {
           </div>
         </div>
 
-        <div className="bg-background text-foreground rounded-xl border p-3.5 sm:p-6 shadow-xs">
-          <div className="mb-4 sm:mb-6 flex items-center justify-between">
-            <h2 className="text-xl font-semibold">Listado de Usuarios</h2>
-          </div>
-          {pageError ? (
-            <div className="text-red-500">
-              <p>Error al cargar usuarios. Podría ser un problema de conexión (Timeout).</p>
-              <pre className="text-xs mt-2 overflow-auto max-w-full p-2 bg-red-50 rounded">
-                {JSON.stringify(pageError, null, 2)}
-              </pre>
+        <Tabs defaultValue="users" className="space-y-4">
+          <TabsList className="grid w-full max-w-md grid-cols-2">
+            <TabsTrigger value="users">
+              Estudiantes y Equipo ({formattedUsers.length})
+            </TabsTrigger>
+            <TabsTrigger value="youth">
+              Inscritos Jóvenes ({youthRegistrations.length})
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="users">
+            <div className="bg-background text-foreground rounded-xl border p-3.5 sm:p-6 shadow-xs">
+              <div className="mb-4 sm:mb-6 flex items-center justify-between">
+                <h2 className="text-xl font-semibold">Listado de Usuarios</h2>
+              </div>
+              {pageError ? (
+                <div className="text-red-500">
+                  <p>Error al cargar usuarios. Podría ser un problema de conexión (Timeout).</p>
+                  <pre className="text-xs mt-2 overflow-auto max-w-full p-2 bg-red-50 rounded">
+                    {JSON.stringify(pageError, null, 2)}
+                  </pre>
+                </div>
+              ) : (
+                <UsersTable users={formattedUsers} courses={courses || []} currentUserId={user.id} />
+              )}
             </div>
-          ) : (
-            <UsersTable users={formattedUsers} courses={courses || []} currentUserId={user.id} />
-          )}
-        </div>
+          </TabsContent>
+
+          <TabsContent value="youth">
+            <div className="bg-background text-foreground rounded-xl border p-3.5 sm:p-6 shadow-xs">
+              <div className="mb-4 sm:mb-6 flex flex-col gap-1">
+                <h2 className="text-xl font-semibold">
+                  Inscripciones Públicas de Jóvenes
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Jóvenes de iglesias registrados para cursos específicos (independiente del listado regular de estudiantes del seminario).
+                </p>
+              </div>
+              <YouthRegistrationsTable registrations={youthRegistrations} />
+            </div>
+          </TabsContent>
+        </Tabs>
       </PageBody>
     </>
   );

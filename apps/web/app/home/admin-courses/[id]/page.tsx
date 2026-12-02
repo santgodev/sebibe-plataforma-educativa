@@ -93,17 +93,18 @@ export default async function EditCoursePage({ params }: EditCoursePageProps) {
   const roleMap = new Map((roles || []).map(r => [r.id, r.role]));
   const profileMap = new Map((studentProfiles || []).map(s => [s.user_id, s]));
 
-  // Filter accounts to only include students (role is either 'alumno' or undefined) and enrich with semester
+  // Filter accounts to include students and church youth ('alumno', 'joven', or undefined)
   const students = (accounts || []).filter(account => {
     const role = roleMap.get(account.id);
-    return !role || role === 'alumno';
+    return !role || role === 'alumno' || role === 'joven';
   }).map(account => {
     const prof = profileMap.get(account.id);
+    const role = roleMap.get(account.id);
     return {
       id: account.id,
       name: account.name,
       email: account.email,
-      semester: prof?.entry_date ? calculateSemester(prof.entry_date) : calculateSemester(null),
+      semester: role === 'joven' ? 'Joven' : (prof?.entry_date ? calculateSemester(prof.entry_date) : calculateSemester(null)),
       modality: prof?.modality || null,
     };
   });

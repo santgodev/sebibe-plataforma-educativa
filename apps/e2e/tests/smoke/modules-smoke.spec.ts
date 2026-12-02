@@ -134,6 +134,19 @@ test.describe('Smoke Tests: Módulos de Profesor / Administrador', () => {
     ).toBeVisible();
 
     await expect(page.getByText(/Error al cargar usuarios/i)).toHaveCount(0);
+
+    const youthTab = page.getByRole('tab', { name: /Inscritos Jóvenes/i });
+    if ((await youthTab.count()) > 0) {
+      await youthTab.click();
+      await expect(
+        page
+          .getByRole('heading', { name: /Inscripciones Públicas de Jóvenes/i })
+          .first(),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: /Copiar enlace público/i }).first(),
+      ).toBeVisible();
+    }
   });
 
   test('5. Módulo Notas - Vista Profesor/Admin (/home/grades) carga tabla de estudiantes', async () => {
@@ -188,5 +201,29 @@ test.describe('Smoke Tests: Módulos de Estudiante', () => {
     ).toBeVisible();
 
     await expect(page.getByText('Promedio General').first()).toBeVisible();
+  });
+});
+
+test.describe('Smoke Tests: Rutas Públicas', () => {
+  test('1. Formulario Público de Jóvenes (/inscripcion-jovenes) carga sin autenticación', async ({
+    page,
+  }) => {
+    const response = await page.goto('/inscripcion-jovenes');
+    expect(response?.status()).toBeLessThan(400);
+    await expect(page).toHaveURL(/\/inscripcion-jovenes$/);
+
+    await expect(
+      page
+        .getByRole('heading', { name: /Formulario de Inscripción a Cursos/i })
+        .first(),
+    ).toBeVisible();
+
+    await expect(page.locator('#firstName')).toBeVisible();
+    await expect(page.locator('#lastName')).toBeVisible();
+    await expect(page.locator('#documentId')).toBeVisible();
+    await expect(page.locator('#church')).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /Enviar inscripción/i }),
+    ).toBeVisible();
   });
 });
