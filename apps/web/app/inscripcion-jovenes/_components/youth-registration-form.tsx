@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
   Church,
   Loader2,
+  MessageCircle,
   RotateCcw,
   Send,
   User,
@@ -17,6 +18,10 @@ import { Input } from '@kit/ui/input';
 import { Label } from '@kit/ui/label';
 
 import { submitYouthRegistrationAction } from '../_lib/youth-registration.actions';
+
+const WHATSAPP_GROUP_NAME = 'Vive tu llamado.';
+const WHATSAPP_GROUP_URL =
+  'https://chat.whatsapp.com/F6clr132ONDLBytTSoDO0V?s=qt&p=i&iam=2';
 
 interface FormState {
   firstName: string;
@@ -53,7 +58,16 @@ export function YouthRegistrationForm() {
     documentId: string;
     church: string;
   } | null>(null);
+  const [shouldRedirect, setShouldRedirect] = useState(false);
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (!shouldRedirect) return;
+    const timer = setTimeout(() => {
+      window.location.assign(WHATSAPP_GROUP_URL);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [shouldRedirect]);
 
   const updateField = <K extends keyof FormState>(
     key: K,
@@ -81,11 +95,17 @@ export function YouthRegistrationForm() {
       if (res.registration) {
         setSubmittedSummary(res.registration);
       }
-      toast.success('¡Inscripción registrada con éxito!');
+      if (!form.website.trim()) {
+        setShouldRedirect(true);
+      }
+      toast.success(
+        '¡Inscripción recibida! Redirigiendo al grupo de WhatsApp...',
+      );
     });
   };
 
   const handleReset = () => {
+    setShouldRedirect(false);
     setForm(INITIAL_FORM_STATE);
     setSubmittedSummary(null);
     setErrorMessage(null);
@@ -103,9 +123,9 @@ export function YouthRegistrationForm() {
             ¡Inscripción recibida!
           </h2>
           <p className="mx-auto max-w-md text-sm text-muted-foreground">
-            Hemos registrado tus datos correctamente. El equipo coordinador de
-            Sebibe se pondrá en contacto contigo para confirmar los detalles de
-            participación.
+            Hemos registrado tus datos correctamente. Te estamos redirigiendo al
+            grupo de WhatsApp &ldquo;{WHATSAPP_GROUP_NAME}&rdquo;. Si no se abre
+            automáticamente, haz clic abajo.
           </p>
         </div>
 
@@ -132,15 +152,28 @@ export function YouthRegistrationForm() {
           </dl>
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          onClick={handleReset}
-          className="gap-2"
-        >
-          <RotateCcw className="h-4 w-4" />
-          Registrar otro participante
-        </Button>
+        <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Button
+            asChild
+            size="lg"
+            className="gap-2 bg-emerald-600 text-white hover:bg-emerald-700"
+          >
+            <a href={WHATSAPP_GROUP_URL} rel="noopener noreferrer">
+              <MessageCircle className="h-4 w-4" />
+              Unirme al grupo de WhatsApp
+            </a>
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleReset}
+            className="gap-2"
+          >
+            <RotateCcw className="h-4 w-4" />
+            Registrar otro participante
+          </Button>
+        </div>
       </div>
     );
   }
